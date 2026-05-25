@@ -1,0 +1,15 @@
+{
+  "student_name": "enos a",
+  "sessions": [
+    {
+      "timestamp": "2025-12-11T16:27:46.805880",
+      "question": "what is metabolism",
+      "response": "You're curious about metabolism!\n\nLet's break it down together. What do you know about how your body uses energy? For example, when you eat ugali and sukuma wiki for lunch, what happens to that food inside your body?\n\nCan you tell me a simple thing that your body needs in order to use the energy from food?",
+      "assessment": {
+        "engagement": "beginning",
+        "understanding": "exploring",
+        "questions_asked": 1
+      }
+    }
+  ]
+}

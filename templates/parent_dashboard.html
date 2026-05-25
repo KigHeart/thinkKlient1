@@ -1,0 +1,27 @@
+﻿<!DOCTYPE html><html><head><title>Parent Dashboard</title><style>body{font-family:sans-serif;margin:0;background:#f5f7fa}.header{background:#1a56db;color:white;padding:16px 24px}.container{max-width:1000px;margin:24px auto;padding:24px;background:white;border-radius:16px}.child-card{border:1px solid #ddd;border-radius:12px;padding:16px;margin-bottom:16px;cursor:pointer}.session{background:#f9fafb;margin:8px 0;padding:12px;border-radius:8px}.score-badge{background:#dbeafe;padding:2px 8px;border-radius:12px;font-size:0.7rem}</style></head><body>
+<div class="header"><strong>Parent Dashboard</strong><span id="name"></span><a href="/logout" style="color:white;float:right">Logout</a></div>
+<div class="container"><h2>Your Children</h2><div id="childrenList"></div><div id="sessionsView"></div></div>
+<script>
+const token = localStorage.getItem('token');
+if (!token) window.location.href = '/login';
+let userName = '';
+fetch('/api/me', { headers: { 'Authorization': 'Bearer ' + token } })
+    .then(res => { if (!res.ok) throw new Error(); return res.json(); })
+    .then(user => { userName = user.name; document.getElementById('name').innerText = userName; loadChildren(); })
+    .catch(() => { localStorage.clear(); window.location.href = '/login'; });
+async function loadChildren() {
+    const res = await fetch('/api/all_students', { headers: { 'Authorization': 'Bearer ' + token } });
+    const students = await res.json();
+    const div = document.getElementById('childrenList');
+    div.innerHTML = students.map(s => `<div class="child-card" data-id="${s.id}"><strong>${s.name}</strong> (${s.email})</div>`).join('');
+    document.querySelectorAll('.child-card').forEach(card => card.addEventListener('click', () => showSessions(card.dataset.id)));
+}
+async function showSessions(childId) {
+    const res = await fetch(`/api/student_sessions/${childId}`, { headers: { 'Authorization': 'Bearer ' + token } });
+    const sessions = await res.json();
+    const viewDiv = document.getElementById('sessionsView');
+    if (!sessions.length) { viewDiv.innerHTML = '<p>No sessions for this child.</p>'; return; }
+    viewDiv.innerHTML = `<h3>Sessions</h3>${sessions.map(s => `<div class="session"><strong>Q:</strong> ${escapeHtml(s.question)}<br><strong>A:</strong> ${escapeHtml(s.answer)}<br><span class="score-badge">Score: ${s.score || 0}</span> <small>${new Date(s.time).toLocaleString()}</small></div>`).join('')}`;
+}
+function escapeHtml(str) { return str.replace(/[&<>]/g, m => m==='&'?'&amp;': m==='<'?'&lt;':'&gt;'); }
+</script></body></html>

@@ -1,0 +1,45 @@
+﻿<!DOCTYPE html><html><head><title>Chat</title><meta http-equiv="Cache-Control" content="no-cache">
+<style>body{font-family:sans-serif;margin:0;background:#f5f7fa}.chat-container{max-width:800px;margin:40px auto;background:white;border-radius:16px;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,0.1)}.header{background:#1a56db;color:white;padding:16px 24px;display:flex;justify-content:space-between}.messages{padding:24px;height:450px;overflow-y:auto;background:#f9fafb}.message{margin-bottom:16px;display:flex}.message.user{justify-content:flex-end}.message.bot{justify-content:flex-start}.bubble{max-width:70%;padding:12px 16px;border-radius:18px;background:white;box-shadow:0 1px 2px rgba(0,0,0,0.1)}.user .bubble{background:#1a56db;color:white}.input-area{display:flex;padding:16px;border-top:1px solid #eee}input{flex:1;padding:12px;border:1px solid #ddd;border-radius:24px;margin-right:12px}button{padding:12px 24px;background:#1a56db;color:white;border:none;border-radius:24px;cursor:pointer}.subject-select{padding:12px;margin-right:12px;border-radius:8px}</style></head><body>
+<div class="chat-container"><div class="header"><strong>ThinKlient Socratic Tutor</strong><span id="name"></span><a href="/dashboard" style="color:white;margin-left:16px">Dashboard</a><a href="#" id="logoutBtn" style="color:white;margin-left:16px">Logout</a></div>
+<div class="messages" id="messages"><div class="message bot"><div class="bubble">Hello! I'm your Socratic tutor. Ask me any question. I'll guide you with questions, not answers.</div></div></div>
+<div class="input-area"><select id="subject" class="subject-select"><option value="General">General</option><option value="Biology">Biology</option><option value="Mathematics">Mathematics</option><option value="Physics">Physics</option><option value="History">History</option></select><input type="text" id="question" placeholder="Type your question..."><button id="send">Send</button></div></div>
+<script>
+const token = localStorage.getItem('token');
+if (!token) window.location.href = '/login';
+let userName = '';
+fetch('/api/me', { headers: { 'Authorization': 'Bearer ' + token } })
+    .then(res => { if (!res.ok) throw new Error(); return res.json(); })
+    .then(user => { userName = user.name; document.getElementById('name').innerText = userName; })
+    .catch(() => { localStorage.clear(); window.location.href = '/login'; });
+
+const messagesDiv = document.getElementById('messages'), questionInput = document.getElementById('question'), sendBtn = document.getElementById('send'), subjectSelect = document.getElementById('subject');
+function addMessage(text, isUser) {
+    const div = document.createElement('div');
+    div.className = `message ${isUser ? 'user' : 'bot'}`;
+    div.innerHTML = `<div class="bubble">${escapeHtml(text)}</div>`;
+    messagesDiv.appendChild(div);
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+}
+function escapeHtml(str) { return str.replace(/[&<>]/g, m => m==='&'?'&amp;': m==='<'?'&lt;':'&gt;'); }
+async function ask() {
+    const question = questionInput.value.trim();
+    if (!question) return;
+    addMessage(question, true);
+    questionInput.value = '';
+    addMessage('Thinking...', false);
+    const subject = subjectSelect.value;
+    try {
+        const res = await fetch('/ask', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }, body: JSON.stringify({ question, subject }) });
+        const data = await res.json();
+        messagesDiv.removeChild(messagesDiv.lastChild);
+        if (res.ok) addMessage(data.answer, false);
+        else addMessage('Error: ' + data.error, false);
+    } catch(e) {
+        messagesDiv.removeChild(messagesDiv.lastChild);
+        addMessage('Network error.', false);
+    }
+}
+sendBtn.onclick = ask;
+questionInput.addEventListener('keypress', e => { if (e.key === 'Enter') ask(); });
+document.getElementById('logoutBtn').onclick = () => { localStorage.clear(); window.location.href = '/login'; };
+</script></body></html>

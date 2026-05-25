@@ -1,0 +1,15 @@
+{
+  "student_name": "johnde",
+  "sessions": [
+    {
+      "timestamp": "2025-12-11T16:17:00.221760",
+      "question": "what is the tallest building in africa",
+      "response": "Good question! You're interested in learning about tall buildings in Africa.\n\nBefore I tell you the answer, let's break this down. Have you ever seen a really tall building? Maybe one that touches the clouds? What do you think makes a building \"tall\"? Is it how many stories high it is or something else?\n\nCan you tell me some of the tallest buildings you've heard of in Nairobi or other cities in Kenya?",
+      "assessment": {
+        "engagement": "beginning",
+        "understanding": "exploring",
+        "questions_asked": 1
+      }
+    }
+  ]
+}

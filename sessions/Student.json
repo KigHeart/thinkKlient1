@@ -1,0 +1,31 @@
+{
+  "student_name": "Student",
+  "sessions": [
+    {
+      "timestamp": "2026-01-19T10:35:14.707153",
+      "question": "what is abcd",
+      "response": "It looks like we have a start! You've written \"abcd\", which are letters, not numbers. What do you think about the word \"alphabet\"? Can you think of how these four letters might be related?",
+      "assessment": {
+        "comprehension_score": 5,
+        "engagement_score": 5,
+        "question_quality_score": 20,
+        "total_score": 30,
+        "level": "exploring",
+        "feedback": "Just starting. Continue engaging with the material."
+      }
+    },
+    {
+      "timestamp": "2026-01-19T10:36:15.209829",
+      "question": "what is life ?",
+      "response": "What a big question! Life can mean different things to different people. Have you ever thought about what makes something or someone alive? Is it breathing, like when we take air in and out through our nose and mouth? Or is it moving, like how an ant crawls on the ground? What are some other characteristics that might help us define \"life\"?",
+      "assessment": {
+        "comprehension_score": 10,
+        "engagement_score": 10,
+        "question_quality_score": 20,
+        "total_score": 40,
+        "level": "developing",
+        "feedback": "Making progress. Keep asking questions!"
+      }
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+﻿<!DOCTYPE html><html><head><title>ThinKlient</title><script>
+// Get token from storage
+const token = localStorage.getItem("token");
+const role = localStorage.getItem("role");
+console.log("Token:", token ? "present" : "missing", "Role:", role);
+if (!token) {
+    window.location.href = "/login";
+} else {
+    // Try to validate with /api/me, but if it fails, still use stored role
+    fetch("/api/me", { headers: { "Authorization": "Bearer " + token } })
+        .then(res => {
+            if (res.ok) return res.json();
+            throw new Error("API failed");
+        })
+        .then(user => {
+            // Use the role from API
+            const userRole = user.role;
+            if (userRole === "student") window.location.href = "/student-dashboard";
+            else if (userRole === "tutor") window.location.href = "/tutor-dashboard";
+            else window.location.href = "/parent-dashboard";
+        })
+        .catch(err => {
+            console.log("API error, falling back to stored role");
+            if (role === "student") window.location.href = "/student-dashboard";
+            else if (role === "tutor") window.location.href = "/tutor-dashboard";
+            else if (role === "parent") window.location.href = "/parent-dashboard";
+            else window.location.href = "/login";
+        });
+}
+</script></head><body>Redirecting...</body></html>
